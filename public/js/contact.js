@@ -1,6 +1,14 @@
 const form = document.getElementById('contact-form');
 const statusEl = document.getElementById('form-status');
 
+// Ask the server for the time the form was loaded. We send it back on submit
+// so the server can tell how long the visitor took to fill the form in.
+let formStart = null;
+fetch('/form-start')
+  .then((response) => response.json())
+  .then((result) => { formStart = result.t; })
+  .catch(() => {});
+
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
 
@@ -9,7 +17,7 @@ form.addEventListener('submit', async (event) => {
   statusEl.textContent = '';
   statusEl.className = 'form-status';
 
-  const data = Object.fromEntries(new FormData(form));
+  const data = { ...Object.fromEntries(new FormData(form)), formStart };
 
   try {
     const response = await fetch('/contact', {
